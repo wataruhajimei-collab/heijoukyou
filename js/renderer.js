@@ -44,7 +44,7 @@ export class Renderer {
 
   draw(game) {
     if (game.state === "title") {
-      this.drawTitle();
+      this.drawTitle(game);
       return;
     }
     if (game.state === "gameover") {
@@ -217,8 +217,10 @@ export class Renderer {
     ctx.fillRect(x + 3, y + 3, 1, 1);
   }
 
-  drawTitle() {
+  drawTitle(game) {
     const ctx = this.ctx;
+    const t = game ? game.titleT : 10;
+
     ctx.fillStyle = COLORS.bg;
     ctx.fillRect(0, 0, CW, CH);
     ctx.textAlign = "center";
@@ -227,11 +229,43 @@ export class Renderer {
     ctx.fillText("THEORETICAL SCIENCE GROUP", CW / 2, 18);
     ctx.fillText("UNIV. OF TOKYO", CW / 2, 30);
 
+    // 「平城京」を部品（6列×4段）に分割して上から降らせて積み上げる
     ctx.font = "62px DotGothic16, monospace";
-    ctx.fillText("平城京", CW / 2, 104);
+    const cols = 6;
+    const rows = 4;
+    const bx = 20;
+    const by = 44;
+    const bw = 200;
+    const bh = 68;
+    const pw = bw / cols;
+    const ph = bh / rows;
 
-    this.drawSprite(UFO, { G: COLORS.wall, K: COLORS.bg }, CW / 2, 126, 2);
+    for (let r = rows - 1; r >= 0; r--) {
+      for (let c = 0; c < cols; c++) {
+        const delay = (rows - 1 - r) * 0.14 + c * 0.05;
+        const dur = 0.42;
+        if (t < delay) continue;
+        const p = Math.min(1, (t - delay) / dur);
+        const targetY = by + r * ph;
+        const offset = Math.round(((1 - p) * (targetY + 24)) / 3) * 3;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bx + c * pw, targetY - offset, pw + 0.5, ph + 0.5);
+        ctx.clip();
+        ctx.fillText("平城京", CW / 2, 104 - offset);
+        ctx.restore();
+      }
+    }
 
+    // 緑のUFOも上から降下して着地
+    const ufoDelay = 0.75;
+    if (t >= ufoDelay) {
+      const up = Math.min(1, (t - ufoDelay) / 0.4);
+      const ufoY = 126 - Math.round(((1 - up) * 140) / 3) * 3;
+      this.drawSprite(UFO, { G: COLORS.wall, K: COLORS.bg }, CW / 2, ufoY, 2);
+    }
+
+    // カラフルな小さなエイリアン群が上から降って ALIEN を組み立てる
     const word = "ALIEN";
     const cellW = 7;
     const cellH = 7;
@@ -241,29 +275,34 @@ export class Renderer {
     const x0 = (CW - totalW) / 2;
     const y0 = 150;
     for (let i = 0; i < word.length; i++) {
-      const rows = LETTERS[word[i]];
+      const letterRows = LETTERS[word[i]];
       const letterColor = ALIEN_TYPES[i % ALIEN_TYPES.length].color;
-      for (let r = 0; r < 7; r++) {
+      for (let r = 6; r >= 0; r--) {
         for (let c = 0; c < 5; c++) {
-          if (rows[r][c] !== "1") continue;
-          this.drawTinyAlien(
-            x0 + i * (letterW + gap) + c * cellW + (6 - r) * 2,
-            y0 + r * cellH,
-            letterColor
-          );
+          if (letterRows[r][c] !== "1") continue;
+          const delay = 0.9 + (6 - r) * 0.09 + i * 0.08 + c * 0.015;
+          if (t < delay) continue;
+          const p = Math.min(1, (t - delay) / 0.45);
+          const targetX = x0 + i * (letterW + gap) + c * cellW + (6 - r) * 2;
+          const targetY = y0 + r * cellH;
+          const curY = targetY - Math.round(((1 - p) * (targetY + 12)) / 3) * 3;
+          this.drawTinyAlien(targetX, curY, letterColor);
         }
       }
     }
 
-    ctx.fillStyle = COLORS.yellow;
-    ctx.font = "8px 'Press Start 2P', monospace";
-    ctx.fillText("HEIJOKYO ALIEN", CW / 2, 224);
-    if (Math.floor(performance.now() / 550) % 2 === 0) {
-      ctx.fillStyle = COLORS.white;
-      ctx.fillText("PUSH START", CW / 2, 244);
+    if (t >= 2.1) {
+      ctx.fillStyle = COLORS.yellow;
+      ctx.font = "8px 'Press Start 2P', monospace";
+      ctx.fillText("HEIJOKYO ALIEN", CW / 2, 224);
+      if (Math.floor(performance.now() / 550) % 2 === 0) {
+        ctx.fillStyle = COLORS.white;
+        ctx.fillText("PUSH START", CW / 2, 244);
+      }
     }
 
     ctx.fillStyle = COLORS.cyan;
+    ctx.font = "8px 'Press Start 2P', monospace";
     ctx.textAlign = "left";
     ctx.fillText("CREDIT 0", 10, CH - 10);
     ctx.textAlign = "right";

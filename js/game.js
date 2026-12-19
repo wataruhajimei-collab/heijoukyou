@@ -73,6 +73,7 @@ export class Game {
     this.warned = false;
 
     this.stateTimer = 0;
+    this.titleT = 0;
     this.toastTimer = 0;
     this.shake = 0;
     this.particles = [];
@@ -101,6 +102,7 @@ export class Game {
   }
 
   initTitle() {
+    this.titleT = 0;
     this.walls = generateMaze();
     this.holes = {};
     this.player = makePlayer();
@@ -516,6 +518,10 @@ export class Game {
   }
 
   update(dt, heldDir = null) {
+    if (this.state === "title") {
+      this.titleT += dt;
+      return;
+    }
     if (this.toastTimer > 0) {
       this.toastTimer -= dt;
       if (this.toastTimer <= 0) this.ui.hideToast();
