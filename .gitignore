@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# ローカル確認用・移植元バックアップ（公開対象外）
+serve.ps1
+heijokyo-alien.html

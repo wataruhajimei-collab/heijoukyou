@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0000e0" />
+  <meta name="description" content="1979年の名作の仕組みを再現したレトロドット絵アクションゲーム『平城京エイリアン』。PCキーボード・スマホスワイプ両対応。" />
+  <meta property="og:title" content="平城京エイリアン" />
+  <meta property="og:description" content="穴を掘ってエイリアンを埋めろ！PC・スマホ両対応のレトロアクションゲーム。" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <title>平城京エイリアン</title>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hud" aria-label="スコア表示">
+      <div class="cell"><div class="lab">SCORE</div><div class="val" id="hudScore">0</div></div>
+      <div class="cell"><div class="lab">HI-SCORE</div><div class="val" id="hudHi">0</div></div>
+      <div class="cell"><div class="lab">PATTERN</div><div class="val" id="hudPattern">1</div></div>
+      <div class="cell"><div class="lab">ALIEN</div><div class="val" id="hudAliens">4</div></div>
+      <div class="cell"><div class="lab">LEFT</div><div class="val" id="hudLives">3</div></div>
+      <button class="iconbtn" id="helpBtn" type="button" aria-label="あそびかた">？</button>
+      <button class="iconbtn" id="pauseBtn" type="button" aria-label="一時停止">II</button>
+      <button class="iconbtn" id="soundBtn" type="button" aria-label="音の切り替え">音</button>
+    </div>
+
+    <div class="stageWrap">
+      <div class="screen">
+        <canvas id="game" width="240" height="312" aria-label="平城京エイリアンのゲーム画面"></canvas>
+        <div class="toast" id="toast" hidden></div>
+        <div class="banner titleMode" id="banner">
+          <div class="big" id="bannerTitle" hidden>平城京エイリアン</div>
+          <div class="small" id="bannerText" hidden></div>
+          <button class="startbtn" id="startBtn" type="button">スタート</button>
+        </div>
+        <div class="help" id="helpOverlay" hidden>
+          <h2>あそびかた</h2>
+          <ul>
+            <li>移動は<b>ゲーム画面の外の余白を含む、画面のどこでもスワイプ</b>（掘る・埋める等のボタン上を除く）。上下左右の余白から払い始めても効く。曲がりたい方向へ<b>交差点の手前で先にスワイプ</b>しておくと、交差点で自動で曲がる。斜めのスワイプでも曲がり方向として登録され、登録中は検非違使の脇に<b>黄色い矢印</b>が出る。交差点を少し過ぎてからでも吸い付いて曲がる。反対方向は即反転。</li>
+            <li>「掘る」「埋める」は<b>長押し</b>で進む。穴は<b>5段階</b>で完成。未完成の穴はエイリアンが通ると消えてしまう。検非違使は小さな穴も渡れない。</li>
+            <li>完成した穴に落ちたエイリアンは、時間が経つと<b>這い上がって</b>復活する。仲間のエイリアンに触られても<b>救出</b>される。</li>
+            <li>落ちてから早く埋めるほど高得点。全滅させれば面クリア。</li>
+            <li>エイリアンは4匹→6匹→8匹と増え、3面ごとに速くなる（全9パターン、以後ループ）。</li>
+            <li>1面に時間をかけすぎるとエイリアンが<b>16匹まで増殖</b>し、最高速になる。</li>
+            <li>穴は同時に16個まで。10,000点で検非違使が1人増える。</li>
+          </ul>
+          <h2>往年の掘り方</h2>
+          <ul>
+            <li><b>隠居掘り</b>：自分の前後に穴を掘って待ち受ける。2匹目に救出されると逃げ場がない。</li>
+            <li><b>秋葉掘り</b>：十字路の真ん中に立ち、四方へ穴を掘る。</li>
+            <li><b>長野掘り</b>：外周の通りの交差点に穴を掘り、内側で待つ。逃げ道が残る。</li>
+            <li><b>伊藤掘り</b>：落ちた穴の隣にもう一つ掘り、這い上がった先で再び落として即埋める。高得点の技。</li>
+          </ul>
+          <p>PC：矢印キー／WASD 移動（長押しで次の角を自動右左折）、Z／J 掘る、X／K 埋める、P 一時停止、M 音、Esc とじる／一時停止、Enter／Space 開始。</p>
+          <p>1979年の名作の仕組みを再現し、絵と音は新たに描き起こしたオマージュです。原作の概要は
+            <a href="https://www.heiankyo-alien.com/en/overview" target="_blank" rel="noopener">公式サイト「ゲームの概要」</a>を参照。</p>
+          <button class="closebtn" id="helpClose" type="button">とじる</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls" aria-label="操作ボタン">
+      <div class="controlsInfo">
+        <div class="credit">CREDIT <span class="n">0</span></div>
+        <div class="hint hint-touch"><span class="arrows">↑↓←→</span> スワイプで移動</div>
+        <div class="hint hint-desktop"><span class="arrows">↑↓←→ / WASD</span> 移動・P 停止・M 音</div>
+      </div>
+      <div class="actions">
+        <button class="abtn dig" id="digBtn" type="button" aria-label="穴を掘る">掘る<small>Z</small></button>
+        <button class="abtn fill" id="fillBtn" type="button" aria-label="穴を埋める">埋める<small>X</small></button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

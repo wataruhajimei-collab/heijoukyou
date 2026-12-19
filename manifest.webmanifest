@@ -1,0 +1,18 @@
+{
+  "name": "平城京エイリアン",
+  "short_name": "平城京エイリアン",
+  "description": "1979年の名作にオマージュを捧げたレトロドット絵アクションゲーム",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0000c8",
+  "theme_color": "#0000e0",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

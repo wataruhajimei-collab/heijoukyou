@@ -1,0 +1,449 @@
+:root {
+  --bg-outer: #0000c8;
+  --bg-cabinet: #0000e0;
+  --bg-screen: #0000ff;
+  --wall-green: #00e600;
+  --accent-yellow: #ffff00;
+  --accent-cyan: #00ffff;
+  --accent-red: #ff0000;
+  --text-white: #ffffff;
+  --bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 0 !important;
+  touch-action: none;
+}
+
+html,
+body {
+  height: 100%;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-outer);
+  color: var(--text-white);
+  overflow: hidden;
+  font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.wrap {
+  height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px calc(6px + var(--bottom));
+  background: var(--bg-cabinet);
+}
+
+/* HUD：原作同様 SCORE / HI-SCORE のドット文字 */
+.hud {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 470px;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud .cell {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+
+.hud .lab {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(5.5px, 1.55vw, 7px);
+  color: var(--text-white);
+  white-space: nowrap;
+}
+
+.hud .val {
+  font-family: "Press Start 2P", monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--accent-cyan);
+  white-space: nowrap;
+}
+
+.hud .cell:nth-child(2) .val {
+  color: var(--accent-yellow);
+}
+
+.iconbtn {
+  flex: 0 0 auto;
+  min-width: 38px;
+  height: 34px;
+  padding: 0 4px;
+  cursor: pointer;
+  background: var(--bg-cabinet);
+  color: var(--text-white);
+  border: 3px solid var(--text-white);
+  font-family: "DotGothic16", sans-serif;
+  font-size: 14px;
+}
+
+.iconbtn:hover {
+  background: #1a1aff;
+}
+
+.iconbtn:active {
+  background: var(--text-white);
+  color: var(--bg-cabinet);
+}
+
+.iconbtn:focus-visible,
+.startbtn:focus-visible,
+.abtn:focus-visible,
+.closebtn:focus-visible {
+  outline: 3px solid var(--accent-yellow);
+  outline-offset: 2px;
+}
+
+/* ステージ画面 */
+.stageWrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 240 / 312;
+  width: min(100%, calc((100dvh - 158px - var(--bottom)) * 0.7692), 470px);
+  max-height: 100%;
+  background: var(--bg-screen);
+  border: 4px solid var(--wall-green);
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: var(--bg-screen);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+}
+
+.banner {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px;
+  background: var(--bg-screen);
+  color: var(--text-white);
+}
+
+.banner[hidden] {
+  display: none;
+}
+
+.banner.titleMode {
+  background: transparent;
+  justify-content: flex-end;
+  padding-bottom: 10%;
+  pointer-events: none;
+}
+
+.banner.titleMode .startbtn {
+  pointer-events: auto;
+}
+
+.banner .big {
+  font-size: clamp(24px, 7vw, 40px);
+  letter-spacing: 0.1em;
+  color: var(--accent-yellow);
+}
+
+.banner .small {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text-white);
+}
+
+.startbtn {
+  min-height: 48px;
+  padding: 8px 34px;
+  cursor: pointer;
+  font-family: "DotGothic16", sans-serif;
+  font-size: clamp(20px, 5vw, 24px);
+  letter-spacing: 0.15em;
+  background: var(--accent-red);
+  color: var(--text-white);
+  border: 4px solid var(--text-white);
+}
+
+.startbtn:hover {
+  background: #ff3333;
+}
+
+.startbtn:active {
+  background: var(--text-white);
+  color: var(--accent-red);
+}
+
+.toast {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  background: var(--bg-screen);
+  color: var(--accent-yellow);
+  border: 3px solid var(--wall-green);
+  font-size: 16px;
+  padding: 4px 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+.help {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: var(--bg-outer);
+  border: 4px solid var(--wall-green);
+  padding: 16px 18px;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text-white);
+}
+
+.help[hidden] {
+  display: none;
+}
+
+.help h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: var(--accent-yellow);
+  letter-spacing: 0.1em;
+  font-weight: 400;
+}
+
+.help ul {
+  margin: 0 0 12px;
+  padding-left: 1.25em;
+}
+
+.help b {
+  color: var(--accent-yellow);
+  font-weight: 400;
+}
+
+.help a {
+  color: var(--accent-cyan);
+}
+
+.help .closebtn {
+  display: block;
+  margin: 6px auto 2px;
+  min-height: 48px;
+  padding: 8px 34px;
+  cursor: pointer;
+  font-family: "DotGothic16", sans-serif;
+  font-size: 18px;
+  background: var(--bg-cabinet);
+  color: var(--text-white);
+  border: 3px solid var(--text-white);
+}
+
+.help .closebtn:hover {
+  background: #1a1aff;
+}
+
+.help .closebtn:active {
+  background: var(--text-white);
+  color: var(--bg-cabinet);
+}
+
+/* 操作エリア */
+.controls {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 470px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.controlsInfo {
+  min-width: 0;
+}
+
+.credit {
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  color: var(--text-white);
+  line-height: 1.9;
+}
+
+.credit .n {
+  color: var(--accent-cyan);
+}
+
+.hint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-white);
+  text-align: left;
+}
+
+.hint .arrows {
+  font-size: 16px;
+  color: var(--accent-yellow);
+  letter-spacing: 0.12em;
+}
+
+.hint-desktop {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.abtn {
+  width: 88px;
+  height: 72px;
+  cursor: pointer;
+  touch-action: none;
+  white-space: nowrap;
+  font-family: "DotGothic16", sans-serif;
+  font-size: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 4px solid var(--text-white);
+}
+
+.abtn small {
+  font-family: "Press Start 2P", monospace;
+  font-size: 8px;
+}
+
+.abtn.dig {
+  background: var(--accent-yellow);
+  color: #000000;
+}
+
+.abtn.fill {
+  background: var(--accent-red);
+  color: var(--text-white);
+}
+
+.abtn.on,
+.abtn:active {
+  background: var(--text-white);
+  color: var(--bg-cabinet);
+}
+
+/* PC・マウス環境向けの視認性・操作ガイド最適化 */
+@media (hover: hover) and (pointer: fine) {
+  .wrap {
+    padding: 10px 14px 12px;
+    border-left: 4px solid #0000a0;
+    border-right: 4px solid #0000a0;
+  }
+
+  .hint-touch {
+    display: none;
+  }
+
+  .hint-desktop {
+    display: block;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .abtn {
+    height: 62px;
+  }
+
+  .screen {
+    width: min(94vw, calc((100dvh - 154px) * 0.7692), 470px);
+  }
+}
+
+/* 極端に背の低い横画面（小型ノートPCやスマホ横持ち等）でも収める */
+@media (max-height: 620px) {
+  .wrap {
+    gap: 4px;
+    padding: 4px 6px calc(4px + var(--bottom));
+  }
+
+  .hud .val {
+    font-size: 11px;
+  }
+
+  .iconbtn {
+    height: 30px;
+    min-width: 34px;
+    font-size: 13px;
+  }
+
+  .abtn {
+    width: 78px;
+    height: 54px;
+    font-size: 17px;
+  }
+
+  .screen {
+    width: min(96vw, calc((100dvh - 120px - var(--bottom)) * 0.7692), 470px);
+  }
+}
+
+/* 狭いスマホ幅でのボタン・文字のはみ出し防止 */
+@media (max-width: 360px) {
+  .hud .lab {
+    font-size: 6px;
+  }
+
+  .hud .val {
+    font-size: 11px;
+  }
+
+  .abtn {
+    width: 76px;
+    height: 64px;
+    font-size: 18px;
+  }
+}
