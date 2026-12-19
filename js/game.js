@@ -5,6 +5,7 @@ import {
   rand, choice
 } from "./config.js";
 import { tileKey, isStreet, generateMaze, randomStreetTile } from "./maze.js";
+import { ALIEN_TYPES } from "./sprites.js";
 
 function makePlayer() {
   return {
@@ -22,7 +23,7 @@ function makePlayer() {
   };
 }
 
-function makeAlien(x, y) {
+function makeAlien(x, y, kind = 0) {
   return {
     tx: x,
     ty: y,
@@ -31,6 +32,7 @@ function makeAlien(x, y) {
     x,
     y,
     dir: choice(DIR_NAMES),
+    kind: kind % ALIEN_TYPES.length,
     state: "free",
     trapTimer: 0,
     fallTime: 0,
@@ -111,7 +113,7 @@ export class Game {
         aliens: this.aliens,
         minDistFromPlayer: 9
       });
-      this.aliens.push(makeAlien(sp.x, sp.y));
+      this.aliens.push(makeAlien(sp.x, sp.y, i));
     }
     this.syncHud();
   }
@@ -131,7 +133,7 @@ export class Game {
         aliens: this.aliens,
         minDistFromPlayer: 9
       });
-      this.aliens.push(makeAlien(p.x, p.y));
+      this.aliens.push(makeAlien(p.x, p.y, i + this.pattern - 1));
     }
     this.stageTime = 0;
     this.proliferating = false;
@@ -600,7 +602,7 @@ export class Game {
           aliens: this.aliens,
           minDistFromPlayer: 7
         });
-        this.aliens.push(makeAlien(p.x, p.y));
+        this.aliens.push(makeAlien(p.x, p.y, this.aliens.length));
         this.dirt(p.x, p.y, 10);
         this.showToast(`増殖！ エイリアン ${this.aliens.length}匹`, 1.6);
         this.audio.sfx("spawn");

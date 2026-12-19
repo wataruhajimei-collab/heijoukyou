@@ -3,7 +3,7 @@ import {
 } from "./config.js";
 import { isStreet } from "./maze.js";
 import {
-  PLAYER_A, PLAYER_B, ALIEN_A, ALIEN_B, UFO, ARROW_UP, LETTERS
+  PLAYER_A, PLAYER_B, ALIEN_TYPES, UFO, ARROW_UP, LETTERS
 } from "./sprites.js";
 
 function px(v) {
@@ -200,14 +200,15 @@ export class Renderer {
       if (urgency > 0.6 && Math.floor(performance.now() / 120) % 2 === 0) cx += 1;
       cy += 3 - Math.floor(urgency * 3);
     }
-    const palette = { R: COLORS.red, W: COLORS.white, M: COLORS.black };
-    const frame = Math.floor(a.phase) % 2 === 0;
-    this.drawSprite(frame ? ALIEN_A : ALIEN_B, palette, cx, cy, 1, trapped ? 7 : 9);
+    const type = ALIEN_TYPES[a.kind % ALIEN_TYPES.length] || ALIEN_TYPES[0];
+    const palette = { C: type.color, W: COLORS.white, M: COLORS.black };
+    const frame = Math.floor(a.phase) % 2 === 0 ? 0 : 1;
+    this.drawSprite(type.frames[frame], palette, cx, cy, 1, trapped ? 7 : 9);
   }
 
-  drawTinyAlien(x, y) {
+  drawTinyAlien(x, y, color = COLORS.red) {
     const ctx = this.ctx;
-    ctx.fillStyle = COLORS.red;
+    ctx.fillStyle = color;
     ctx.fillRect(x, y, 1, 1);
     ctx.fillRect(x + 4, y, 1, 1);
     ctx.fillRect(x + 1, y + 1, 3, 1);
@@ -241,10 +242,15 @@ export class Renderer {
     const y0 = 150;
     for (let i = 0; i < word.length; i++) {
       const rows = LETTERS[word[i]];
+      const letterColor = ALIEN_TYPES[i % ALIEN_TYPES.length].color;
       for (let r = 0; r < 7; r++) {
         for (let c = 0; c < 5; c++) {
           if (rows[r][c] !== "1") continue;
-          this.drawTinyAlien(x0 + i * (letterW + gap) + c * cellW + (6 - r) * 2, y0 + r * cellH);
+          this.drawTinyAlien(
+            x0 + i * (letterW + gap) + c * cellW + (6 - r) * 2,
+            y0 + r * cellH,
+            letterColor
+          );
         }
       }
     }
