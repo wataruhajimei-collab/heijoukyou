@@ -195,7 +195,7 @@ export class Game {
     if (this.score >= this.nextExtend) {
       this.lives++;
       this.nextExtend += 20000;
-      this.showToast("検非違使が1人増えた！", 2.4);
+      this.showToast("衛士が1人増えた！", 2.4);
       this.audio.sfx("extend");
     }
     this.syncHud();
